@@ -1,0 +1,1892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hostel Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+        }
+
+        /* Login Page */
+        .login-page {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .login-container {
+            background: white;
+            padding: 50px;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .login-header h1 {
+            color: #667eea;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .login-header p {
+            color: #6c757d;
+            font-size: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #495057;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Main Dashboard Layout */
+        .dashboard {
+            display: none;
+            min-height: 100vh;
+        }
+
+        .dashboard.active {
+            display: flex;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, #4e73df 0%, #224abe 100%);
+            color: white;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            overflow-y: auto;
+            box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+        }
+
+        .sidebar-header {
+            padding: 25px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .sidebar-logo {
+            width: 50px;
+            height: 50px;
+            background: white;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .sidebar-title h2 {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+
+        .menu-item {
+            padding: 14px 25px;
+            color: rgba(255,255,255,0.8);
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 15px;
+            border-left: 3px solid transparent;
+        }
+
+        .menu-item:hover {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+
+        .menu-item.active {
+            background: rgba(255,255,255,0.15);
+            color: white;
+            border-left-color: white;
+        }
+
+        .menu-icon {
+            font-size: 18px;
+            width: 24px;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 260px;
+            width: calc(100% - 260px);
+            min-height: 100vh;
+            background: #f5f7fa;
+        }
+
+        /* Top Bar */
+        .topbar {
+            background: white;
+            padding: 20px 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .topbar-left h1 {
+            font-size: 24px;
+            color: #2c3e50;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .btn-logout {
+            padding: 8px 20px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-logout:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+
+        /* Content Area */
+        .content {
+            padding: 30px;
+        }
+
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border-left: 4px solid;
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .stat-card.blue { border-left-color: #4e73df; }
+        .stat-card.green { border-left-color: #1cc88a; }
+        .stat-card.orange { border-left-color: #f6c23e; }
+        .stat-card.red { border-left-color: #e74a3b; }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .stat-title {
+            font-size: 13px;
+            color: #6c757d;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .stat-card.blue .stat-icon { background: #dce6ff; color: #4e73df; }
+        .stat-card.green .stat-icon { background: #d1f5ea; color: #1cc88a; }
+        .stat-card.orange .stat-icon { background: #fef3d8; color: #f6c23e; }
+        .stat-card.red .stat-icon { background: #fde2e1; color: #e74a3b; }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        /* Card Container */
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f1f3f5;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        /* Form Styles */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #495057;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #4e73df;
+            box-shadow: 0 0 0 3px rgba(78, 115, 223, 0.1);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #4e73df;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2e59d9;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(78, 115, 223, 0.3);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+            margin-left: 10px;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-success {
+            background: #1cc88a;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #e74a3b;
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+
+        /* Table Styles */
+        .table-container {
+            overflow-x: auto;
+            border-radius: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        thead {
+            background: #f8f9fc;
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 700;
+            color: #2c3e50;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid #e3e6f0;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e3e6f0;
+            color: #5a5c69;
+            font-size: 14px;
+        }
+
+        tbody tr:hover {
+            background: #f8f9fc;
+        }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .badge-success {
+            background: #d1f5ea;
+            color: #1cc88a;
+        }
+
+        .badge-warning {
+            background: #fef3d8;
+            color: #f6c23e;
+        }
+
+        .badge-danger {
+            background: #fde2e1;
+            color: #e74a3b;
+        }
+
+        .badge-info {
+            background: #dce6ff;
+            color: #4e73df;
+        }
+
+        /* Alert Messages */
+        .alert {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            animation: slideDown 0.3s;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border-left: 4px solid #28a745;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #dc3545;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border-left: 4px solid #17a2b8;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        .empty-state-text {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 0;
+                transform: translateX(-100%);
+            }
+
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" class="login-page">
+        <div class="login-container">
+            <div class="login-header">
+                <h1>🏠 Hostel ERP</h1>
+                <p>Vacancy & Management System</p>
+            </div>
+            <div id="loginAlert" class="alert"></div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="username" placeholder="Enter username" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="password" placeholder="Enter password" required>
+                </div>
+                <button type="submit" class="btn-login">Sign In</button>
+            </form>
+            <p style="text-align: center; margin-top: 20px; color: #6c757d; font-size: 13px;">
+                Default: admin / admin123
+                <br>
+                Login as <a href="student.html " style="text-decoration: none; font-weight: 600; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 16px;">  Student</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard" class="dashboard">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">🏠</div>
+                <div class="sidebar-title">
+                    <h2>Hostel ERP</h2>
+                </div>
+            </div>
+            <nav class="sidebar-menu">
+                <div class="menu-item active" onclick="showSection('dashboard')">
+                    <span class="menu-icon">📊</span>
+                    <span>Dashboard</span>
+                </div>
+                <div class="menu-item" onclick="showSection('students')">
+                    <span class="menu-icon">👥</span>
+                    <span>Students</span>
+                </div>
+                <div class="menu-item" onclick="showSection('hostels')">
+                    <span class="menu-icon">🏢</span>
+                    <span>Hostels</span>
+                </div>
+                <div class="menu-item" onclick="showSection('rooms')">
+                    <span class="menu-icon">🚪</span>
+                    <span>Rooms</span>
+                </div>
+                <div class="menu-item" onclick="showSection('allotments')">
+                    <span class="menu-icon">📋</span>
+                    <span>Allotments</span>
+                </div>
+                <div class="menu-item" onclick="showSection('payments')">
+                    <span class="menu-icon">💳</span>
+                    <span>Payments</span>
+                </div>
+                <div class="menu-item" onclick="showSection('staff')">
+                    <span class="menu-icon">👔</span>
+                    <span>Staff</span>
+                </div>
+                <div class="menu-item" onclick="showSection('logs')">
+                    <span class="menu-icon">📝</span>
+                    <span>Entry/Exit Logs</span>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <div class="topbar">
+                <div class="topbar-left">
+                    <h1 id="pageTitle">Dashboard</h1>
+                </div>
+                <div class="topbar-right">
+                    <div class="user-info">
+                        <div class="user-avatar">AD</div>
+                        <span style="font-weight: 600; color: #2c3e50;">Admin</span>
+                    </div>
+                    <button class="btn-logout" onclick="logout()">Logout</button>
+                </div>
+            </div>
+
+            <!-- Content -->
+            <div class="content">
+                <div id="alertMessage" class="alert"></div>
+
+                <!-- Dashboard Section -->
+                <section id="dashboardSection" class="content-section active">
+                    <div class="stats-grid">
+                        <div class="stat-card blue">
+                            <div class="stat-header">
+                                <div>
+                                    <div class="stat-title">Total Students</div>
+                                    <div class="stat-value" id="totalStudents">0</div>
+                                </div>
+                                <div class="stat-icon">👥</div>
+                            </div>
+                        </div>
+
+                        <div class="stat-card green">
+                            <div class="stat-header">
+                                <div>
+                                    <div class="stat-title">Total Rooms</div>
+                                    <div class="stat-value" id="totalRooms">0</div>
+                                </div>
+                                <div class="stat-icon">🚪</div>
+                            </div>
+                        </div>
+
+                        <div class="stat-card orange">
+                            <div class="stat-header">
+                                <div>
+                                    <div class="stat-title">Occupied Rooms</div>
+                                    <div class="stat-value" id="occupiedRooms">0</div>
+                                </div>
+                                <div class="stat-icon">🔒</div>
+                            </div>
+                        </div>
+
+                        <div class="stat-card red">
+                            <div class="stat-header">
+                                <div>
+                                    <div class="stat-title">Available Rooms</div>
+                                    <div class="stat-value" id="availableRooms">0</div>
+                                </div>
+                                <div class="stat-icon">✅</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Welcome to Hostel Management System</h3>
+                        </div>
+                        <p style="color: #6c757d; line-height: 1.8;">
+                            This comprehensive system helps you manage all aspects of hostel operations including student registrations, 
+                            room allotments, payments, staff management, and entry/exit logs. Use the sidebar navigation to access 
+                            different modules.
+                        </p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Recent Activities</h3>
+                        </div>
+                        <div id="recentActivities">
+                            <div class="empty-state">
+                                <div class="empty-state-icon">📊</div>
+                                <div class="empty-state-text">No recent activities</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Students Section -->
+                <section id="studentsSection" class="content-section">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Add New Student</h3>
+                        </div>
+                        <form id="studentForm">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>Full Name *</label>
+                                    <input type="text" id="studentName" placeholder="Enter full name" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Gender *</label>
+                                    <select id="studentGender" required>
+                                        <option value="">Select Gender</option>
+                                        <option value="Male">Male</option>
+                                        <option value="Female">Female</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Department *</label>
+                                    <input type="text" id="studentDepartment" placeholder="e.g., Computer Science" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Phone Number *</label>
+                                    <input type="tel" id="studentPhone" placeholder="Enter phone number" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Email Address *</label>
+                                    <input type="email" id="studentEmail" placeholder="Enter email address" required>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Add Student</button>
+                            <button type="button" class="btn btn-secondary" onclick="resetForm('studentForm')">Reset</button>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Students List</h3>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Gender</th>
+                                        <th>Department</th>
+                                        <th>Phone</th>
+                                        <th>Email</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="studentsTableBody">
+                                    <tr>
+                                        <td colspan="7">
+                                            <div class="empty-state">
+                                                <div class="empty-state-icon">👥</div>
+                                                <div class="empty-state-text">No students found</div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Hostels Section -->
+                <section id="hostelsSection" class="content-section">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Add New Hostel</h3>
+                        </div>
+                        <form id="hostelForm">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>Hostel Name *</label>
+                                    <input type="text" id="hostelName" placeholder="Enter hostel name" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Type *</label>
+                                    <select id="hostelType" required>
+                                        <option value="">Select Type</option>
+                                        <option value="Boys">Boys</option>
+                                        <option value="Girls">Girls</option>
+                                        <option value="Co-ed">Co-ed</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Total Rooms *</label>
+                                    <input type="number" id="hostelRooms" placeholder="Enter total rooms" min="1" required>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Add Hostel</button>
+                            <button type="button" class="btn btn-secondary" onclick="resetForm('hostelForm')">Reset</button>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Hostels List</h3>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Hostel Name</th>
+                                        <th>Type</th>
+                                        <th>Total Rooms</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="hostelsTableBody">
+                                    <tr>
+                                        <td colspan="5">
+                                            <div class="empty-state">
+                                                <div class="empty-state-icon">🏢</div>
+                                                <div class="empty-state-text">No hostels found</div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Rooms Section -->
+                <section id="roomsSection" class="content-section">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Add New Room</h3>
+                        </div>
+                        <form id="roomForm">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>Select Hostel *</label>
+                                    <select id="roomHostel" required>
+                                        <option value="">Select Hostel</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Room Number *</label>
+                                    <input type="text" id="roomNumber" placeholder="e.g., 101" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Capacity *</label>
+                                    <input type="number" id="roomCapacity" placeholder="Enter capacity" min="1" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Current Occupancy *</label>
+                                    <input type="number" id="roomOccupancy" placeholder="Enter occupancy" min="0" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Status *</label>
+                                    <select id="roomStatus" required>
+                                        <option value="Available">Available</option>
+                                        <option value="Occupied">Occupied</option>
+                                        <option value="Maintenance">Maintenance</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Add Room</button>
+                            <button type="button" class="btn btn-secondary" onclick="resetForm('roomForm')">Reset</button>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Rooms List</h3>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Hostel</th>
+                                        <th>Room No.</th>
+                                        <th>Capacity</th>
+                                        <th>Occupancy</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="roomsTableBody">
+                                    <tr>
+                                        <td colspan="8">
+                                            <div class="empty-state">
+                                                <div class="empty-state-icon">🚪</div>
+                                                <div class="empty-state-text">No rooms found</div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Allotments Section -->
+                <section id="allotmentsSection" class="content-section">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Create Room Allotment</h3>
+                        </div>
+                        <form id="allotmentForm">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>Select Student *</label>
+                                    <select id="allotmentStudent" required>
+                                        <option value="">Select Student</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Select Room *</label>
+                                    <select id="allotmentRoom" required>
+                                        <option value="">Select Room</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Allotment Date *</label>
+                                    <input type="date" id="allotmentDate" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Checkout Date</label>
+                                    <input type="date" id="checkoutDate">
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Create Allotment</button>
+                            <button type="button" class="btn btn-secondary" onclick="resetForm('allotmentForm')">Reset</button>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Allotments List</h3>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Student</th>
+                                        <th>Room</th>
+                                        <th>Allotment Date</th>
+                                        <th>Checkout Date</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="allotmentsTableBody">
+                                    <tr>
+                                        <td colspan="6">
+                                            <div class="empty-state">
+                                                <div class="empty-state-icon">📋</div>
+                                                <div class="empty-state-text">No allotments found</div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Payments Section -->
+                <section id="paymentsSection" class="content-section">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Add Payment Record</h3>
+                        </div>
+                        <form id="paymentForm">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>Select Student *</label>
+                                    <select id="paymentStudent" required>
+                                        <option value="">Select Student</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Amount *</label>
+                                    <input type="number" id="paymentAmount" placeholder="Enter amount" min="0" step="0.01" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Amount Date *</label>
+                                    <input type="date" id="amountDate" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Payment Date *</label>
+                                    <input type="date" id="paymentDate" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Payment Type *</label>
+                                    <select id="paymentType" required>
+                                        <option value="">Select Type</option>
+                                        <option value="Cash">Cash</option>
+                                        <option value="Card">Card</option>
+                                        <option value="Online">Online Transfer</option>
+                                        <option value="Bank Transfer">Bank Transfer</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Payment Status *</label>
+                                    <select id="paymentStatus" required>
+                                        <option value="Pending">Pending</option>
+                                        <option value="Completed">Completed</option>
+                                        <option value="Failed">Failed</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Receipt Number</label>
+                                    <input type="text" id="receiptNumber" placeholder="Enter receipt number">
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Add Payment</button>
+                            <button type="button" class="btn btn-secondary" onclick="resetForm('paymentForm')">Reset</button>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Payments List</h3>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Student</th>
+                                        <th>Amount</th>
+                                        <th>Payment Date</th>
+                                        <th>Type</th>
+                                        <th>Status</th>
+                                        <th>Receipt</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="paymentsTableBody">
+                                    <tr>
+                                        <td colspan="8">
+                                            <div class="empty-state">
+                                                <div class="empty-state-icon">💳</div>
+                                                <div class="empty-state-text">No payments found</div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Staff Section -->
+                <section id="staffSection" class="content-section">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Add Staff Member</h3>
+                        </div>
+                        <form id="staffForm">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>Full Name *</label>
+                                    <input type="text" id="staffName" placeholder="Enter full name" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Role *</label>
+                                    <input type="text" id="staffRole" placeholder="e.g., Warden, Supervisor" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Phone Number *</label>
+                                    <input type="tel" id="staffPhone" placeholder="Enter phone number" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Email Address *</label>
+                                    <input type="email" id="staffEmail" placeholder="Enter email address" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Assigned Hostel</label>
+                                    <select id="staffHostel">
+                                        <option value="">Select Hostel</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Salary</label>
+                                    <input type="number" id="staffSalary" placeholder="Enter salary" min="0" step="0.01">
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Add Staff</button>
+                            <button type="button" class="btn btn-secondary" onclick="resetForm('staffForm')">Reset</button>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Staff List</h3>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Role</th>
+                                        <th>Phone</th>
+                                        <th>Email</th>
+                                        <th>Assigned Hostel</th>
+                                        <th>Salary</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="staffTableBody">
+                                    <tr>
+                                        <td colspan="8">
+                                            <div class="empty-state">
+                                                <div class="empty-state-icon">👔</div>
+                                                <div class="empty-state-text">No staff members found</div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Logs Section -->
+                <section id="logsSection" class="content-section">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Add Entry/Exit Log</h3>
+                        </div>
+                        <form id="logForm">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>Select Student *</label>
+                                    <select id="logStudent" required>
+                                        <option value="">Select Student</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Timestamp *</label>
+                                    <input type="datetime-local" id="logTimestamp" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Event Type *</label>
+                                    <select id="logEventType" required>
+                                        <option value="">Select Type</option>
+                                        <option value="Entry">Entry</option>
+                                        <option value="Exit">Exit</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Add Log</button>
+                            <button type="button" class="btn btn-secondary" onclick="resetForm('logForm')">Reset</button>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Entry/Exit Logs</h3>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Log ID</th>
+                                        <th>Student</th>
+                                        <th>Timestamp</th>
+                                        <th>Event Type</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="logsTableBody">
+                                    <tr>
+                                        <td colspan="5">
+                                            <div class="empty-state">
+                                                <div class="empty-state-icon">📝</div>
+                                                <div class="empty-state-text">No logs found</div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Demo data storage
+        let students = [];
+        let hostels = [];
+        let rooms = [];
+        let allotments = [];
+        let payments = [];
+        let staff = [];
+        let logs = [];
+        let editId = null;
+
+        // Initialize demo data
+        function initializeDemoData() {
+            students = [
+                {id: 1, name: 'John Doe', gender: 'Male', department: 'Computer Science', phone: '9876543210', email: 'john@example.com'},
+                {id: 2, name: 'Jane Smith', gender: 'Female', department: 'Electronics', phone: '9876543211', email: 'jane@example.com'}
+            ];
+            
+            hostels = [
+                {id: 1, name: 'Sunrise Hostel', type: 'Boys', rooms: 50},
+                {id: 2, name: 'Moonlight Hostel', type: 'Girls', rooms: 40}
+            ];
+            
+            rooms = [
+                {id: 1, hostel_id: 1, hostel_name: 'Sunrise Hostel', number: '101', capacity: 3, occupancy: 2, status: 'Occupied'},
+                {id: 2, hostel_id: 1, hostel_name: 'Sunrise Hostel', number: '102', capacity: 3, occupancy: 0, status: 'Available'},
+                {id: 3, hostel_id: 2, hostel_name: 'Moonlight Hostel', number: '201', capacity: 2, occupancy: 1, status: 'Occupied'}
+            ];
+
+            allotments = [
+                {id: 1, student_id: 1, student_name: 'John Doe', room_id: 1, room_number: '101', hostel_name: 'Sunrise Hostel', allotment_date: '2024-01-15', checkout_date: null}
+            ];
+
+            payments = [
+                {id: 1, student_id: 1, student_name: 'John Doe', amount: 5000, amount_date: '2024-01-01', payment_date: '2024-01-05', type: 'Online', status: 'Completed', receipt: 'RCP001'}
+            ];
+
+            staff = [
+                {id: 1, name: 'Robert Wilson', role: 'Warden', phone: '9876543220', email: 'robert@hostel.com', hostel_id: 1, hostel_name: 'Sunrise Hostel', salary: 30000}
+            ];
+
+            logs = [
+                {id: 1, student_id: 1, student_name: 'John Doe', timestamp: '2024-12-07 10:30:00', event_type: 'Entry'}
+            ];
+        }
+
+        // Login
+        document.getElementById('loginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            if (username === 'admin' && password === 'admin123') {
+                document.getElementById('loginPage').classList.add('hidden');
+                document.getElementById('dashboard').classList.add('active');
+                initializeDemoData();
+                loadDashboard();
+                loadAllData();
+            } else {
+                showLoginAlert('Invalid username or password', 'error');
+            }
+        });
+
+        function showLoginAlert(msg, type) {
+            const alert = document.getElementById('loginAlert');
+            alert.className = `alert alert-${type} show`;
+            alert.textContent = msg;
+            setTimeout(() => alert.classList.remove('show'), 3000);
+        }
+
+        function logout() {
+            document.getElementById('dashboard').classList.remove('active');
+            document.getElementById('loginPage').classList.remove('hidden');
+            document.getElementById('loginForm').reset();
+        }
+
+        function showSection(section) {
+            // Update menu
+            document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
+            event.target.closest('.menu-item').classList.add('active');
+
+            // Update content
+            document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+            document.getElementById(section + 'Section').classList.add('active');
+
+            // Update title
+            const titles = {
+                dashboard: 'Dashboard',
+                students: 'Students Management',
+                hostels: 'Hostels Management',
+                rooms: 'Rooms Management',
+                allotments: 'Room Allotments',
+                payments: 'Payments Management',
+                staff: 'Staff Management',
+                logs: 'Entry/Exit Logs'
+            };
+            document.getElementById('pageTitle').textContent = titles[section];
+        }
+
+        function showAlert(msg, type = 'success') {
+            const alert = document.getElementById('alertMessage');
+            alert.className = `alert alert-${type} show`;
+            alert.textContent = msg;
+            setTimeout(() => alert.classList.remove('show'), 3000);
+        }
+
+        function resetForm(formId) {
+            document.getElementById(formId).reset();
+            editId = null;
+        }
+
+        function loadDashboard() {
+            document.getElementById('totalStudents').textContent = students.length;
+            document.getElementById('totalRooms').textContent = rooms.length;
+            document.getElementById('occupiedRooms').textContent = rooms.filter(r => r.status === 'Occupied').length;
+            document.getElementById('availableRooms').textContent = rooms.filter(r => r.status === 'Available').length;
+        }
+
+        function loadAllData() {
+            loadStudents();
+            loadHostels();
+            loadRooms();
+            loadAllotments();
+            loadPayments();
+            loadStaff();
+            loadLogs();
+            populateDropdowns();
+        }
+
+        // Students
+        document.getElementById('studentForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const student = {
+                id: editId || Date.now(),
+                name: document.getElementById('studentName').value,
+                gender: document.getElementById('studentGender').value,
+                department: document.getElementById('studentDepartment').value,
+                phone: document.getElementById('studentPhone').value,
+                email: document.getElementById('studentEmail').value
+            };
+
+            if (editId) {
+                const index = students.findIndex(s => s.id === editId);
+                students[index] = student;
+                showAlert('Student updated successfully');
+            } else {
+                students.push(student);
+                showAlert('Student added successfully');
+            }
+
+            resetForm('studentForm');
+            loadStudents();
+            populateDropdowns();
+            loadDashboard();
+        });
+
+        function loadStudents() {
+            const tbody = document.getElementById('studentsTableBody');
+            if (students.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><div class="empty-state-icon">👥</div><div class="empty-state-text">No students found</div></div></td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = students.map(s => `
+                <tr>
+                    <td>${s.id}</td>
+                    <td>${s.name}</td>
+                    <td>${s.gender}</td>
+                    <td>${s.department}</td>
+                    <td>${s.phone}</td>
+                    <td>${s.email}</td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" onclick="editStudent(${s.id})">Edit</button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteStudent(${s.id})">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function editStudent(id) {
+            const student = students.find(s => s.id === id);
+            document.getElementById('studentName').value = student.name;
+            document.getElementById('studentGender').value = student.gender;
+            document.getElementById('studentDepartment').value = student.department;
+            document.getElementById('studentPhone').value = student.phone;
+            document.getElementById('studentEmail').value = student.email;
+            editId = id;
+            showSection('students');
+        }
+
+        function deleteStudent(id) {
+            if (confirm('Are you sure you want to delete this student?')) {
+                students = students.filter(s => s.id !== id);
+                loadStudents();
+                loadDashboard();
+                showAlert('Student deleted successfully');
+            }
+        }
+
+        // Hostels
+        document.getElementById('hostelForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const hostel = {
+                id: editId || Date.now(),
+                name: document.getElementById('hostelName').value,
+                type: document.getElementById('hostelType').value,
+                rooms: document.getElementById('hostelRooms').value
+            };
+
+            if (editId) {
+                const index = hostels.findIndex(h => h.id === editId);
+                hostels[index] = hostel;
+                showAlert('Hostel updated successfully');
+            } else {
+                hostels.push(hostel);
+                showAlert('Hostel added successfully');
+            }
+
+            resetForm('hostelForm');
+            loadHostels();
+            populateDropdowns();
+        });
+
+        function loadHostels() {
+            const tbody = document.getElementById('hostelsTableBody');
+            if (hostels.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state"><div class="empty-state-icon">🏢</div><div class="empty-state-text">No hostels found</div></div></td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = hostels.map(h => `
+                <tr>
+                    <td>${h.id}</td>
+                    <td>${h.name}</td>
+                    <td><span class="badge badge-info">${h.type}</span></td>
+                    <td>${h.rooms}</td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" onclick="editHostel(${h.id})">Edit</button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteHostel(${h.id})">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function editHostel(id) {
+            const hostel = hostels.find(h => h.id === id);
+            document.getElementById('hostelName').value = hostel.name;
+            document.getElementById('hostelType').value = hostel.type;
+            document.getElementById('hostelRooms').value = hostel.rooms;
+            editId = id;
+            showSection('hostels');
+        }
+
+        function deleteHostel(id) {
+            if (confirm('Are you sure you want to delete this hostel?')) {
+                hostels = hostels.filter(h => h.id !== id);
+                loadHostels();
+                showAlert('Hostel deleted successfully');
+            }
+        }
+
+        // Rooms
+        document.getElementById('roomForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const hostelId = parseInt(document.getElementById('roomHostel').value);
+            const hostel = hostels.find(h => h.id === hostelId);
+            
+            const room = {
+                id: editId || Date.now(),
+                hostel_id: hostelId,
+                hostel_name: hostel.name,
+                number: document.getElementById('roomNumber').value,
+                capacity: parseInt(document.getElementById('roomCapacity').value),
+                occupancy: parseInt(document.getElementById('roomOccupancy').value),
+                status: document.getElementById('roomStatus').value
+            };
+
+            if (editId) {
+                const index = rooms.findIndex(r => r.id === editId);
+                rooms[index] = room;
+                showAlert('Room updated successfully');
+            } else {
+                rooms.push(room);
+                showAlert('Room added successfully');
+            }
+
+            resetForm('roomForm');
+            loadRooms();
+            loadDashboard();
+            populateDropdowns();
+        });
+
+        function loadRooms() {
+            const tbody = document.getElementById('roomsTableBody');
+            if (rooms.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state"><div class="empty-state-icon">🚪</div><div class="empty-state-text">No rooms found</div></div></td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = rooms.map(r => {
+                const statusClass = r.status === 'Available' ? 'success' : r.status === 'Occupied' ? 'danger' : 'warning';
+                return `
+                    <tr>
+                        <td>${r.id}</td>
+                        <td>${r.hostel_name}</td>
+                        <td>${r.number}</td>
+                        <td>${r.capacity}</td>
+                        <td>${r.occupancy}</td>
+                        <td><span class="badge badge-${statusClass}">${r.status}</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-primary" onclick="editRoom(${r.id})">Edit</button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteRoom(${r.id})">Delete</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function editRoom(id) {
+            const room = rooms.find(r => r.id === id);
+            document.getElementById('roomHostel').value = room.hostel_id;
+            document.getElementById('roomNumber').value = room.number;
+            document.getElementById('roomCapacity').value = room.capacity;
+            document.getElementById('roomOccupancy').value = room.occupancy;
+            document.getElementById('roomStatus').value = room.status;
+            editId = id;
+            showSection('rooms');
+        }
+
+        function deleteRoom(id) {
+            if (confirm('Are you sure you want to delete this room?')) {
+                rooms = rooms.filter(r => r.id !== id);
+                loadRooms();
+                loadDashboard();
+                showAlert('Room deleted successfully');
+            }
+        }
+
+        // Populate dropdowns
+        function populateDropdowns() {
+            // Hostel dropdowns
+            const hostelSelects = [document.getElementById('roomHostel'), document.getElementById('staffHostel')];
+            hostelSelects.forEach(select => {
+                const currentValue = select.value;
+                select.innerHTML = '<option value="">Select Hostel</option>' + 
+                    hostels.map(h => `<option value="${h.id}">${h.name}</option>`).join('');
+                select.value = currentValue;
+            });
+
+            // Student dropdowns
+            const studentSelects = [document.getElementById('allotmentStudent'), document.getElementById('paymentStudent'), document.getElementById('logStudent')];
+            studentSelects.forEach(select => {
+                const currentValue = select.value;
+                select.innerHTML = '<option value="">Select Student</option>' + 
+                    students.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+                select.value = currentValue;
+            });
+
+            // Room dropdown
+            const roomSelect = document.getElementById('allotmentRoom');
+            roomSelect.innerHTML = '<option value="">Select Room</option>' + 
+                rooms.filter(r => r.status === 'Available').map(r => `<option value="${r.id}">${r.hostel_name} - Room ${r.number}</option>`).join('');
+        }
+
+        // Allotments
+        document.getElementById('allotmentForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const studentId = parseInt(document.getElementById('allotmentStudent').value);
+            const roomId = parseInt(document.getElementById('allotmentRoom').value);
+            const student = students.find(s => s.id === studentId);
+            const room = rooms.find(r => r.id === roomId);
+
+            const allotment = {
+                id: editId || Date.now(),
+                student_id: studentId,
+                student_name: student.name,
+                room_id: roomId,
+                room_number: room.number,
+                hostel_name: room.hostel_name,
+                allotment_date: document.getElementById('allotmentDate').value,
+                checkout_date: document.getElementById('checkoutDate').value || null
+            };
+
+            if (editId) {
+                const index = allotments.findIndex(a => a.id === editId);
+                allotments[index] = allotment;
+                showAlert('Allotment updated successfully');
+            } else {
+                allotments.push(allotment);
+                showAlert('Allotment created successfully');
+            }
+
+            resetForm('allotmentForm');
+            loadAllotments();
+        });
+
+        function loadAllotments() {
+            const tbody = document.getElementById('allotmentsTableBody');
+            if (allotments.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state"><div class="empty-state-icon">📋</div><div class="empty-state-text">No allotments found</div></div></td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = allotments.map(a => `
+                <tr>
+                    <td>${a.id}</td>
+                    <td>${a.student_name}</td>
+                    <td>${a.hostel_name} - Room ${a.room_number}</td>
+                    <td>${a.allotment_date}</td>
+                    <td>${a.checkout_date || 'N/A'}</td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" onclick="editAllotment(${a.id})">Edit</button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteAllotment(${a.id})">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function editAllotment(id) {
+            const allotment = allotments.find(a => a.id === id);
+            document.getElementById('allotmentStudent').value = allotment.student_id;
+            document.getElementById('allotmentRoom').value = allotment.room_id;
+            document.getElementById('allotmentDate').value = allotment.allotment_date;
+            document.getElementById('checkoutDate').value = allotment.checkout_date || '';
+            editId = id;
+            showSection('allotments');
+        }
+
+        function deleteAllotment(id) {
+            if (confirm('Are you sure you want to delete this allotment?')) {
+                allotments = allotments.filter(a => a.id !== id);
+                loadAllotments();
+                showAlert('Allotment deleted successfully');
+            }
+        }
+
+        // Payments
+        document.getElementById('paymentForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const studentId = parseInt(document.getElementById('paymentStudent').value);
+            const student = students.find(s => s.id === studentId);
+
+            const payment = {
+                id: editId || Date.now(),
+                student_id: studentId,
+                student_name: student.name,
+                amount: parseFloat(document.getElementById('paymentAmount').value),
+                amount_date: document.getElementById('amountDate').value,
+                payment_date: document.getElementById('paymentDate').value,
+                type: document.getElementById('paymentType').value,
+                status: document.getElementById('paymentStatus').value,
+                receipt: document.getElementById('receiptNumber').value || 'N/A'
+            };
+
+            if (editId) {
+                const index = payments.findIndex(p => p.id === editId);
+                payments[index] = payment;
+                showAlert('Payment updated successfully');
+            } else {
+                payments.push(payment);
+                showAlert('Payment added successfully');
+            }
+
+            resetForm('paymentForm');
+            loadPayments();
+        });
+
+        function loadPayments() {
+            const tbody = document.getElementById('paymentsTableBody');
+            if (payments.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state"><div class="empty-state-icon">💳</div><div class="empty-state-text">No payments found</div></div></td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = payments.map(p => {
+                const statusClass = p.status === 'Completed' ? 'success' : p.status === 'Pending' ? 'warning' : 'danger';
+                return `
+                    <tr>
+                        <td>${p.id}</td>
+                        <td>${p.student_name}</td>
+                        <td>₹${p.amount.toFixed(2)}</td>
+                        <td>${p.payment_date}</td>
+                        <td>${p.type}</td>
+                        <td><span class="badge badge-${statusClass}">${p.status}</span></td>
+                        <td>${p.receipt}</td>
+                        <td>
+                            <button class="btn btn-sm btn-primary" onclick="editPayment(${p.id})">Edit</button>
+                            <button class="btn btn-sm btn-danger" onclick="deletePayment(${p.id})">Delete</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function editPayment(id) {
+            const payment = payments.find(p => p.id === id);
+            document.getElementById('paymentStudent').value = payment.student_id;
+            document.getElementById('paymentAmount').value = payment.amount;
+            document.getElementById('amountDate').value = payment.amount_date;
+            document.getElementById('paymentDate').value = payment.payment_date;
+            document.getElementById('paymentType').value = payment.type;
+            document.getElementById('paymentStatus').value = payment.status;
+            document.getElementById('receiptNumber').value = payment.receipt === 'N/A' ? '' : payment.receipt;
+            editId = id;
+            showSection('payments');
+        }
+
+        function deletePayment(id) {
+            if (confirm('Are you sure you want to delete this payment?')) {
+                payments = payments.filter(p => p.id !== id);
+                loadPayments();
+                showAlert('Payment deleted successfully');
+            }
+        }
+
+        // Staff
+        document.getElementById('staffForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const hostelId = document.getElementById('staffHostel').value;
+            const hostel = hostelId ? hostels.find(h => h.id === parseInt(hostelId)) : null;
+
+            const staffMember = {
+                id: editId || Date.now(),
+                name: document.getElementById('staffName').value,
+                role: document.getElementById('staffRole').value,
+                phone: document.getElementById('staffPhone').value,
+                email: document.getElementById('staffEmail').value,
+                hostel_id: hostelId ? parseInt(hostelId) : null,
+                hostel_name: hostel ? hostel.name : 'N/A',
+                salary: parseFloat(document.getElementById('staffSalary').value) || 0
+            };
+
+            if (editId) {
+                const index = staff.findIndex(s => s.id === editId);
+                staff[index] = staffMember;
+                showAlert('Staff updated successfully');
+            } else {
+                staff.push(staffMember);
+                showAlert('Staff added successfully');
+            }
+
+            resetForm('staffForm');
+            loadStaff();
+        });
+
+        function loadStaff() {
+            const tbody = document.getElementById('staffTableBody');
+            if (staff.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state"><div class="empty-state-icon">👔</div><div class="empty-state-text">No staff members found</div></div></td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = staff.map(s => `
+                <tr>
+                    <td>${s.id}</td>
+                    <td>${s.name}</td>
+                    <td><span class="badge badge-info">${s.role}</span></td>
+                    <td>${s.phone}</td>
+                    <td>${s.email}</td>
+                    <td>${s.hostel_name}</td>
+                    <td>₹${s.salary.toFixed(2)}</td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" onclick="editStaff(${s.id})">Edit</button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteStaff(${s.id})">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function editStaff(id) {
+            const staffMember = staff.find(s => s.id === id);
+            document.getElementById('staffName').value = staffMember.name;
+            document.getElementById('staffRole').value = staffMember.role;
+            document.getElementById('staffPhone').value = staffMember.phone;
+            document.getElementById('staffEmail').value = staffMember.email;
+            document.getElementById('staffHostel').value = staffMember.hostel_id || '';
+            document.getElementById('staffSalary').value = staffMember.salary;
+            editId = id;
+            showSection('staff');
+        }
+
+        function deleteStaff(id) {
+            if (confirm('Are you sure you want to delete this staff member?')) {
+                staff = staff.filter(s => s.id !== id);
+                loadStaff();
+                showAlert('Staff deleted successfully');
+            }
+        }
+
+        // Logs
+        document.getElementById('logForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const studentId = parseInt(document.getElementById('logStudent').value);
+            const student = students.find(s => s.id === studentId);
+
+            const log = {
+                id: editId || Date.now(),
+                student_id: studentId,
+                student_name: student.name,
+                timestamp: document.getElementById('logTimestamp').value.replace('T', ' '),
+                event_type: document.getElementById('logEventType').value
+            };
+
+            if (editId) {
+                const index = logs.findIndex(l => l.id === editId);
+                logs[index] = log;
+                showAlert('Log updated successfully');
+            } else {
+                logs.push(log);
+                showAlert('Log added successfully');
+            }
+
+            resetForm('logForm');
+            loadLogs();
+        });
+
+        function loadLogs() {
+            const tbody = document.getElementById('logsTableBody');
+            if (logs.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state"><div class="empty-state-icon">📝</div><div class="empty-state-text">No logs found</div></div></td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = logs.map(l => {
+                const badgeClass = l.event_type === 'Entry' ? 'success' : 'warning';
+                return `
+                    <tr>
+                        <td>${l.id}</td>
+                        <td>${l.student_name}</td>
+                        <td>${l.timestamp}</td>
+                        <td><span class="badge badge-${badgeClass}">${l.event_type}</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-primary" onclick="editLog(${l.id})">Edit</button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteLog(${l.id})">Delete</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function editLog(id) {
+            const log = logs.find(l => l.id === id);
+            document.getElementById('logStudent').value = log.student_id;
+            document.getElementById('logTimestamp').value = log.timestamp.replace(' ', 'T');
+            document.getElementById('logEventType').value = log.event_type;
+            editId = id;
+            showSection('logs');
+        }
+
+        function deleteLog(id) {
+            if (confirm('Are you sure you want to delete this log?')) {
+                logs = logs.filter(l => l.id !== id);
+                loadLogs();
+                showAlert('Log deleted successfully');
+            }
+        }
+    </script>
+</body>
+</html>
